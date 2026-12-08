@@ -1,19 +1,12 @@
+
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\StudentController;
 
 Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('/hello', function () {
-    return 'Hello Laravel';
-});
-
-Route::get('/about', function () {
-    return 'This is my first Laravel application';
-});
-
-Route::get('/students/{id}', function ($id) {
-    return "Student ID: $id";
-});
+// Display student list
+Route::get('/students', [StudentController::class, 'index']);
