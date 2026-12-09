@@ -2,39 +2,78 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreStudentRequest;
+use App\Http\Requests\UpdateStudentRequest;
+use App\Models\Course;
+use App\Models\Student;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
+
 class StudentController extends Controller
 {
-    public function index()
+    // Display all students
+    public function index(): View
     {
-        // Student details
-        $students = [
-            [
-                'id' => 1,
-                'name' => 'Arun',
-                'email' => 'arun@gmail.com',
-                'age' => 22
-            ],
-            [
-                'id' => 2,
-                'name' => 'Eniyan',
-                'email' => 'eniyan@gmail.com',
-                'age' => 22
-            ],
-            [
-                'id' => 3,
-                'name' => 'Priya',
-                'email' => 'priya@gmail.com',
-                'age' => 21
-            ],
-            [
-                'id' => 4,
-                'name' => 'Ravi',
-                'email' => 'ravi@gmail.com',
-                'age' => 23
-            ]
-        ];
+        $students = Student::with('course')
+            ->latest()
+            ->get();
 
-        // Pass student data to the Blade view
-        return view('students', compact('students'));
+        return view('students.index', compact('students'));
+    }
+
+    // Display student creation form
+    public function create(): View
+    {
+        $courses = Course::orderBy('course_name')->get();
+
+        return view('students.create', compact('courses'));
+    }
+
+    // Store a new student
+    public function store(StoreStudentRequest $request): RedirectResponse
+    {
+        Student::create($request->validated());
+
+        return redirect()
+            ->route('students.index')
+            ->with('success', 'Student created successfully.');
+    }
+
+    // Display a single student
+    public function show(Student $student): View
+    {
+        $student->load('course');
+
+        return view('students.show', compact('student'));
+    }
+
+    // Display edit form
+    public function edit(Student $student): View
+    {
+        $courses = Course::orderBy('course_name')->get();
+
+        return view('students.edit', compact('student', 'courses'));
+    }
+
+    // Update student
+    public function update(
+        UpdateStudentRequest $request,
+        Student $student
+    ): RedirectResponse {
+        $student->update($request->validated());
+
+        return redirect()
+            ->route('students.index')
+            ->with('success', 'Student updated successfully.');
+    }
+
+    // Delete student
+    public function destroy(Student $student): RedirectResponse
+    {
+        $student->delete();
+
+        return redirect()
+            ->route('students.index')
+            ->with('success', 'Student deleted successfully.');
     }
 }
