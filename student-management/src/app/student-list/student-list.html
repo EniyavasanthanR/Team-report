@@ -1,0 +1,21 @@
+<h2>Student List</h2>
+
+<div class="student-list">
+  @for (student of students; track student.id) {
+    <div class="student-item">
+      <span>
+        {{ student.id }}. {{ student.name }}
+      </span>
+
+      <button (click)="selectStudent(student)">
+        View Details
+      </button>
+    </div>
+  }
+</div>
+
+<hr>
+
+<app-student-details
+  [student]="selectedStudent">
+</app-student-details>
