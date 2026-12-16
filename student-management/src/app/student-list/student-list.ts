@@ -1,24 +1,22 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TitleCasePipe } from '@angular/common';
 import type { Student } from '../models/student';
+import { StudentService } from '../student';
+import { StudentDetails } from '../student-details/student-details';
 
 @Component({
   selector: 'app-student-list',
-  imports: [FormsModule, TitleCasePipe],
+  imports: [FormsModule, TitleCasePipe, StudentDetails],
   templateUrl: './student-list.html',
   styleUrl: './student-list.css'
 })
 export class StudentList {
 
-  // Existing student records
-  students: Student[] = [
-    { id: 1, name: 'Arun Kumar', age: 22, email: 'arun@example.com', course: 'Computer Science' },
-    { id: 2, name: 'Priya Ravi', age: 21, email: 'priya@example.com', course: 'Artificial Intelligence' },
-    { id: 3, name: 'Rahul Kumar', age: 23, email: 'rahul@example.com', course: 'Data Science' }
-  ];
+  studentService = inject(StudentService);
 
-  // Registration form fields
+  students: Student[] = this.studentService.getStudents();
+
   newStudent: Student = {
     id: 0,
     name: '',
@@ -27,9 +25,10 @@ export class StudentList {
     course: ''
   };
 
-  // Search and filter fields
   searchText: string = '';
   selectedCourse: string = 'All';
+
+  selectedStudent: Student | null = null;
 
   courses: string[] = [
     'Computer Science',
@@ -37,18 +36,9 @@ export class StudentList {
     'Data Science'
   ];
 
-  // Register a new student
   registerStudent(): void {
-    const student: Student = {
-      ...this.newStudent,
-      id: this.students.length > 0
-        ? Math.max(...this.students.map(s => s.id)) + 1
-        : 1
-    };
+    this.studentService.addStudent({ ...this.newStudent });
 
-    this.students.push(student);
-
-    // Clear the form
     this.newStudent = {
       id: 0,
       name: '',
@@ -56,9 +46,24 @@ export class StudentList {
       email: '',
       course: ''
     };
+
+    this.students = this.studentService.getStudents();
   }
 
-  // Search and filter students
+  selectStudent(student: Student): void {
+    this.selectedStudent = student;
+  }
+
+  deleteStudent(id: number): void {
+    this.studentService.deleteStudent(id);
+
+    this.students = this.studentService.getStudents();
+
+    if (this.selectedStudent?.id === id) {
+      this.selectedStudent = null;
+    }
+  }
+
   get filteredStudents(): Student[] {
     return this.students.filter(student => {
       const matchesSearch =

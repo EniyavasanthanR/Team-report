@@ -1,5 +1,5 @@
-import { Component, Input } from '@angular/core';
-import { Student } from '../models/student';
+import { Component, input, output } from '@angular/core';
+import type { Student } from '../models/student';
 
 @Component({
   selector: 'app-student-details',
@@ -8,5 +8,9 @@ import { Student } from '../models/student';
   styleUrl: './student-details.css'
 })
 export class StudentDetails {
-  @Input() student: Student | null = null;
+
+  student = input<Student | null>(null);
+
+  deleteStudent = output<number>();
+
 }
