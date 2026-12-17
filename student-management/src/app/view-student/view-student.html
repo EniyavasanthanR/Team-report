@@ -1,0 +1,22 @@
+
+<h2>Student Details</h2>
+
+@if (student) {
+  <div class="student-details">
+    <p><strong>ID:</strong> {{ student.id }}</p>
+    <p><strong>Name:</strong> {{ student.name }}</p>
+    <p><strong>Age:</strong> {{ student.age }}</p>
+    <p><strong>Email:</strong> {{ student.email }}</p>
+    <p><strong>Course:</strong> {{ student.course }}</p>
+
+    <a [routerLink]="['/students/edit', student.id]">
+      Edit Student
+    </a>
+
+    <a routerLink="/students">
+      Back to Student List
+    </a>
+  </div>
+} @else {
+  <p>Student not found.</p>
+}

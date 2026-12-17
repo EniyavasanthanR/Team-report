@@ -1,3 +1,16 @@
+
 <h1>Student Management System</h1>
 
-<app-student-list></app-student-list>
+<nav>
+  <a routerLink="/students" routerLinkActive="active">
+    Student List
+  </a>
+
+  <a routerLink="/students/add" routerLinkActive="active">
+    Add Student
+  </a>
+</nav>
+
+<hr>
+
+<router-outlet></router-outlet>

@@ -1,0 +1,20 @@
+
+.student-details {
+  max-width: 450px;
+  margin: 20px auto;
+  padding: 20px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+
+.student-details p {
+  margin: 15px 0;
+}
+
+.student-details a {
+  display: inline-block;
+  margin: 15px 15px 0 0;
+  color: #2563eb;
+  text-decoration: none;
+  font-weight: bold;
+}

@@ -1,0 +1,82 @@
+
+<h2>Edit Student</h2>
+
+<form #studentForm="ngForm" (ngSubmit)="updateStudent()">
+
+  <div>
+    <label>Name:</label>
+    <input
+      type="text"
+      name="name"
+      [(ngModel)]="student.name"
+      required
+      #name="ngModel"
+    >
+
+    @if (name.invalid && name.touched) {
+      <p class="error">Name is required.</p>
+    }
+  </div>
+
+  <div>
+    <label>Age:</label>
+    <input
+      type="number"
+      name="age"
+      [(ngModel)]="student.age"
+      min="1"
+      step="1"
+      required
+      #age="ngModel"
+    >
+
+    @if (age.invalid && age.touched) {
+      <p class="error">Age must be a positive whole number.</p>
+    }
+  </div>
+
+  <div>
+    <label>Email:</label>
+    <input
+      type="email"
+      name="email"
+      [(ngModel)]="student.email"
+      required
+      email
+      #email="ngModel"
+    >
+
+    @if (email.invalid && email.touched) {
+      <p class="error">Enter a valid email address.</p>
+    }
+  </div>
+
+  <div>
+    <label>Course:</label>
+    <select
+      name="course"
+      [(ngModel)]="student.course"
+      required
+      #course="ngModel"
+    >
+      <option value="">Select Course</option>
+
+      @for (item of courses; track item) {
+        <option [value]="item">{{ item }}</option>
+      }
+    </select>
+
+    @if (course.invalid && course.touched) {
+      <p class="error">Please select a course.</p>
+    }
+  </div>
+
+  <button type="submit" [disabled]="studentForm.invalid">
+    Save Changes
+  </button>
+
+  <button type="button" routerLink="/students">
+    Cancel
+  </button>
+
+</form>
