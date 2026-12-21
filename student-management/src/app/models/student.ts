@@ -3,5 +3,6 @@ export interface Student {
   name: string;
   age: number;
   email: string;
+  mobile: string;
   course: string;
 }

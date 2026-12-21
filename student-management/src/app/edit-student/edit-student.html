@@ -1,82 +1,78 @@
-
 <h2>Edit Student</h2>
 
-<form #studentForm="ngForm" (ngSubmit)="updateStudent()">
+<form [formGroup]="studentForm" (ngSubmit)="updateStudent()">
 
   <div>
     <label>Name:</label>
-    <input
-      type="text"
-      name="name"
-      [(ngModel)]="student.name"
-      required
-      #name="ngModel"
-    >
+    <input type="text" formControlName="name">
 
-    @if (name.invalid && name.touched) {
+    @if (studentForm.controls.name.touched && studentForm.controls.name.hasError('required')) {
       <p class="error">Name is required.</p>
     }
   </div>
 
   <div>
     <label>Age:</label>
-    <input
-      type="number"
-      name="age"
-      [(ngModel)]="student.age"
-      min="1"
-      step="1"
-      required
-      #age="ngModel"
-    >
+    <input type="number" formControlName="age" min="1">
 
-    @if (age.invalid && age.touched) {
-      <p class="error">Age must be a positive whole number.</p>
+    @if (studentForm.controls.age.touched && studentForm.controls.age.hasError('required')) {
+      <p class="error">Age is required.</p>
+    }
+
+    @if (studentForm.controls.age.touched && studentForm.controls.age.hasError('min')) {
+      <p class="error">Age must be a positive number.</p>
     }
   </div>
 
   <div>
     <label>Email:</label>
-    <input
-      type="email"
-      name="email"
-      [(ngModel)]="student.email"
-      required
-      email
-      #email="ngModel"
-    >
+    <input type="email" formControlName="email">
 
-    @if (email.invalid && email.touched) {
+    @if (studentForm.controls.email.touched && studentForm.controls.email.hasError('required')) {
+      <p class="error">Email is required.</p>
+    }
+
+    @if (studentForm.controls.email.touched && studentForm.controls.email.hasError('email')) {
       <p class="error">Enter a valid email address.</p>
     }
   </div>
 
   <div>
+    <label>Mobile Number:</label>
+    <input type="text" formControlName="mobile" maxlength="10">
+
+    @if (studentForm.controls.mobile.touched && studentForm.controls.mobile.hasError('required')) {
+      <p class="error">Mobile number is required.</p>
+    }
+
+    @if (studentForm.controls.mobile.touched && studentForm.controls.mobile.hasError('pattern')) {
+      <p class="error">Enter a valid 10-digit mobile number.</p>
+    }
+  </div>
+
+  <div>
     <label>Course:</label>
-    <select
-      name="course"
-      [(ngModel)]="student.course"
-      required
-      #course="ngModel"
-    >
+    <select formControlName="course">
       <option value="">Select Course</option>
 
-      @for (item of courses; track item) {
-        <option [value]="item">{{ item }}</option>
+      @for (course of courses; track course) {
+        <option [value]="course">{{ course }}</option>
       }
     </select>
 
-    @if (course.invalid && course.touched) {
+    @if (studentForm.controls.course.touched && studentForm.controls.course.hasError('required')) {
       <p class="error">Please select a course.</p>
     }
   </div>
 
-  <button type="submit" [disabled]="studentForm.invalid">
-    Save Changes
+  @if (errorMessage) {
+    <p class="error">{{ errorMessage }}</p>
+  }
+
+  <button type="submit" [disabled]="loading">
+    {{ loading ? 'Updating...' : 'Update Student' }}
   </button>
 
-  <button type="button" routerLink="/students">
-    Cancel
-  </button>
+  <a routerLink="/students">Cancel</a>
 
 </form>

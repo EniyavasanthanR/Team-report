@@ -1,5 +1,12 @@
-
 <h2>Student List</h2>
+
+@if (loading) {
+  <p>Loading students...</p>
+}
+
+@if (errorMessage) {
+  <p class="error">{{ errorMessage }}</p>
+}
 
 <div class="filters">
   <input
@@ -24,6 +31,7 @@
       <th>Name</th>
       <th>Age</th>
       <th>Email</th>
+      <th>Mobile</th>
       <th>Course</th>
       <th>Actions</th>
     </tr>
@@ -36,6 +44,7 @@
         <td>{{ student.name | titlecase }}</td>
         <td>{{ student.age }}</td>
         <td>{{ student.email }}</td>
+        <td>{{ student.mobile }}</td>
         <td>{{ student.course }}</td>
 
         <td>
@@ -49,9 +58,11 @@
         </td>
       </tr>
     } @empty {
-      <tr>
-        <td colspan="6">No students found.</td>
-      </tr>
+      @if (!loading && !errorMessage) {
+        <tr>
+          <td colspan="7">No students found.</td>
+        </tr>
+      }
     }
   </tbody>
 </table>

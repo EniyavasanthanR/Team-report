@@ -1,42 +1,34 @@
-
-import { Service } from '@angular/core';
-import type { Student as StudentModel } from './models/student';
+import { Service, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import type { Student } from './models/student';
 
 @Service()
 export class StudentService {
-  students: StudentModel[] = [
-    { id: 1, name: 'Arun Kumar', age: 22, email: 'arun@example.com', course: 'Computer Science' },
-    { id: 2, name: 'Priya Sharma', age: 21, email: 'priya@example.com', course: 'Artificial Intelligence' },
-    { id: 3, name: 'Rahul Kumar', age: 23, email: 'rahul@example.com', course: 'Data Science' }
-  ];
+  private http = inject(HttpClient);
 
-  getStudents(): StudentModel[] {
-    return this.students;
+  private studentsUrl = 'http://localhost:3000/students';
+
+  getStudents(): Observable<Student[]> {
+    return this.http.get<Student[]>(this.studentsUrl);
   }
 
-  getStudentById(id: number): StudentModel | undefined {
-    return this.students.find(student => student.id === id);
+  getStudentById(id: number): Observable<Student> {
+    return this.http.get<Student>(`${this.studentsUrl}/${id}`);
   }
 
-  addStudent(student: StudentModel): void {
-    student.id = this.students.length > 0
-      ? Math.max(...this.students.map(s => s.id)) + 1
-      : 1;
-
-    this.students.push(student);
+  addStudent(student: Omit<Student, 'id'>): Observable<Student> {
+    return this.http.post<Student>(this.studentsUrl, student);
   }
 
-  updateStudent(updatedStudent: StudentModel): void {
-    const index = this.students.findIndex(
-      student => student.id === updatedStudent.id
+  updateStudent(student: Student): Observable<Student> {
+    return this.http.put<Student>(
+      `${this.studentsUrl}/${student.id}`,
+      student
     );
-
-    if (index !== -1) {
-      this.students[index] = updatedStudent;
-    }
   }
 
-  deleteStudent(id: number): void {
-    this.students = this.students.filter(student => student.id !== id);
+  deleteStudent(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.studentsUrl}/${id}`);
   }
 }

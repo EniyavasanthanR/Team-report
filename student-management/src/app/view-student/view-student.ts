@@ -16,14 +16,20 @@ export class ViewStudent implements OnInit {
   router = inject(Router);
 
   student: Student | undefined;
+  loading = true;
 
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));
 
-    this.student = this.studentService.getStudentById(id);
-
-    if (!this.student) {
-      this.router.navigate(['/students']);
-    }
-  }
+    this.studentService.getStudentById(id).subscribe({
+      next: (data) => {
+        this.student = data;
+        this.loading = false;
+      },
+      error: () => {
+        this.loading = false;
+        this.router.navigate(['/students']);
+      }
+    });
+}
 }

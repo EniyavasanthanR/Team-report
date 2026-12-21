@@ -1,0 +1,52 @@
+{
+  "students": [
+    {
+      "id": 1,
+      "name": "Arun Kumar",
+      "age": 22,
+      "email": "arun@example.com",
+      "mobile": "9876543210",
+      "course": "Computer Science"
+    },
+    {
+      "id": 2,
+      "name": "Priya Ravi",
+      "age": 21,
+      "email": "priya@example.com",
+      "mobile": "9876543211",
+      "course": "Artificial Intelligence"
+    },
+    {
+      "id": 3,
+      "name": "Rahul Kumar",
+      "age": 23,
+      "email": "rahul@example.com",
+      "mobile": "9876543212",
+      "course": "Data Science"
+    },
+    {
+      "id": 4,
+      "name": "Eniyavasanthan R",
+      "age": 22,
+      "email": "eniyavasanthan@example.com",
+      "mobile": "9486543210",
+      "course": "Artificial Intelligence"
+    },
+    {
+      "name": "Kevin",
+      "age": 24,
+      "email": "kevin@gmail.com",
+      "mobile": "7945653549",
+      "course": "Data Science",
+      "id": 5
+    },
+    {
+      "id": 6,
+      "name": "balaji",
+      "age": 25,
+      "email": "balaji@gmail.com",
+      "mobile": "9784554842",
+      "course": "Artificial Intelligence"
+    }
+  ]
+}

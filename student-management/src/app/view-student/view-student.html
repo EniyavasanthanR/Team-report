@@ -1,12 +1,14 @@
-
 <h2>Student Details</h2>
 
-@if (student) {
+@if (loading) {
+  <p>Loading student details...</p>
+} @else if (student) {
   <div class="student-details">
     <p><strong>ID:</strong> {{ student.id }}</p>
     <p><strong>Name:</strong> {{ student.name }}</p>
     <p><strong>Age:</strong> {{ student.age }}</p>
     <p><strong>Email:</strong> {{ student.email }}</p>
+    <p><strong>Mobile:</strong> {{ student.mobile }}</p>
     <p><strong>Course:</strong> {{ student.course }}</p>
 
     <a [routerLink]="['/students/edit', student.id]">
