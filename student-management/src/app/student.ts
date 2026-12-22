@@ -1,34 +1,58 @@
+
 import { Service, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import type { Student } from './models/student';
+import { Observable, map, shareReplay } from 'rxjs';
+import type { Student, StudentInput, Course } from './models/student';
+
+interface ApiResponse<T> {
+  message?: string;
+  data: T;
+}
 
 @Service()
 export class StudentService {
   private http = inject(HttpClient);
-
-  private studentsUrl = 'http://localhost:3000/students';
+  private coursesCache$: Observable<Course[]> | null = null;
+  private apiUrl = 'http://127.0.0.1:8000/api';
 
   getStudents(): Observable<Student[]> {
-    return this.http.get<Student[]>(this.studentsUrl);
+    return this.http
+      .get<ApiResponse<Student[]>>(`${this.apiUrl}/students`)
+      .pipe(map(response => response.data));
   }
 
   getStudentById(id: number): Observable<Student> {
-    return this.http.get<Student>(`${this.studentsUrl}/${id}`);
+    return this.http
+      .get<ApiResponse<Student>>(`${this.apiUrl}/students/${id}`)
+      .pipe(map(response => response.data));
   }
 
-  addStudent(student: Omit<Student, 'id'>): Observable<Student> {
-    return this.http.post<Student>(this.studentsUrl, student);
+  getCourses(): Observable<Course[]> {
+    if (!this.coursesCache$) {
+      this.coursesCache$ = this.http
+        .get<ApiResponse<Course[]>>(`${this.apiUrl}/courses`)
+        .pipe(
+          map(response => response.data),
+          shareReplay(1)
+        );
+    }
+
+    return this.coursesCache$;
   }
 
-  updateStudent(student: Student): Observable<Student> {
-    return this.http.put<Student>(
-      `${this.studentsUrl}/${student.id}`,
-      student
-    );
+  addStudent(student: StudentInput): Observable<Student> {
+    return this.http
+      .post<ApiResponse<Student>>(`${this.apiUrl}/students`, student)
+      .pipe(map(response => response.data));
+  }
+
+  updateStudent(id: number, student: StudentInput): Observable<Student> {
+    return this.http
+      .put<ApiResponse<Student>>(`${this.apiUrl}/students/${id}`, student)
+      .pipe(map(response => response.data));
   }
 
   deleteStudent(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.studentsUrl}/${id}`);
+    return this.http.delete<void>(`${this.apiUrl}/students/${id}`);
   }
 }

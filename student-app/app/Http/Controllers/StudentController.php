@@ -76,4 +76,13 @@ class StudentController extends Controller
             ->route('students.index')
             ->with('success', 'Student deleted successfully.');
     }
+    public function courses(): JsonResponse
+    {
+        $courses = Course::all();
+
+        return response()->json([
+            'data' => $courses
+        ]);
+    }
+
 }

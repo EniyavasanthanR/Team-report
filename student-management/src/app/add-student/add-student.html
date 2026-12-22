@@ -1,3 +1,4 @@
+
 <h2>Add Student</h2>
 
 <form [formGroup]="studentForm" (ngSubmit)="addStudent()">
@@ -38,29 +39,31 @@
   </div>
 
   <div>
-    <label>Mobile Number:</label>
-    <input type="text" formControlName="mobile" maxlength="10">
+    <label>Phone Number:</label>
+    <input type="text" formControlName="phone_number" maxlength="10">
 
-    @if (studentForm.controls.mobile.touched && studentForm.controls.mobile.hasError('required')) {
-      <p class="error">Mobile number is required.</p>
+    @if (studentForm.controls.phone_number.touched && studentForm.controls.phone_number.hasError('required')) {
+      <p class="error">Phone number is required for students aged 18 or above.</p>
     }
 
-    @if (studentForm.controls.mobile.touched && studentForm.controls.mobile.hasError('pattern')) {
-      <p class="error">Enter a valid 10-digit mobile number.</p>
+    @if (studentForm.controls.phone_number.touched && studentForm.controls.phone_number.hasError('maxlength')) {
+      <p class="error">Phone number cannot exceed 20 characters.</p>
     }
   </div>
 
   <div>
     <label>Course:</label>
-    <select formControlName="course">
-      <option value="">Select Course</option>
+    <select formControlName="course_id">
+      <option [ngValue]="0">Select Course</option>
 
-      @for (course of courses; track course) {
-        <option [value]="course">{{ course }}</option>
+      @for (course of courses; track course.id) {
+        <option [ngValue]="course.id">
+          {{ course.course_name }}
+        </option>
       }
     </select>
 
-    @if (studentForm.controls.course.touched && studentForm.controls.course.hasError('required')) {
+    @if (studentForm.controls.course_id.touched && studentForm.controls.course_id.hasError('min')) {
       <p class="error">Please select a course.</p>
     }
   </div>

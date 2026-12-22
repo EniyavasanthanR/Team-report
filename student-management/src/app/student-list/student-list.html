@@ -7,7 +7,7 @@
 @if (errorMessage) {
   <p class="error">{{ errorMessage }}</p>
 }
-
+<button class="btn" (click)="loadStudents();">Reload</button>
 <div class="filters">
   <input
     type="text"
@@ -18,11 +18,14 @@
   <select [(ngModel)]="selectedCourse">
     <option value="All">All Courses</option>
 
-    @for (course of courses; track course) {
-      <option [value]="course">{{ course }}</option>
+    @for (course of courses; track course.id) {
+      <option [value]="course.id">
+        {{ course.course_name }}
+      </option>
     }
   </select>
 </div>
+
 
 <table>
   <thead>
@@ -31,21 +34,21 @@
       <th>Name</th>
       <th>Age</th>
       <th>Email</th>
-      <th>Mobile</th>
+      <th>Phone Number</th>
       <th>Course</th>
       <th>Actions</th>
     </tr>
   </thead>
 
   <tbody>
-    @for (student of filteredStudents; track student.id) {
+    @for (student of students; track student.id) {
       <tr>
         <td>{{ student.id }}</td>
         <td>{{ student.name | titlecase }}</td>
         <td>{{ student.age }}</td>
         <td>{{ student.email }}</td>
-        <td>{{ student.mobile }}</td>
-        <td>{{ student.course }}</td>
+        <td>{{ student.phone_number || '-' }}</td>
+        <td>{{ student.course?.course_name || '-' }}</td>
 
         <td>
           <a [routerLink]="['/students/view', student.id]">View</a>

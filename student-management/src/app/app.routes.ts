@@ -1,13 +1,19 @@
 
 import { Routes } from '@angular/router';
 
+import { Login } from './login/login';
 import { StudentList } from './student-list/student-list';
 import { AddStudent } from './add-student/add-student';
 import { EditStudent } from './edit-student/edit-student';
 import { ViewStudent } from './view-student/view-student';
+
 import { authGuard } from './auth-guard';
 
 export const routes: Routes = [
+  {
+    path: 'login',
+    component: Login
+  },
   {
     path: '',
     redirectTo: 'students',
@@ -15,7 +21,8 @@ export const routes: Routes = [
   },
   {
     path: 'students',
-    component: StudentList
+    component: StudentList,
+    canActivate: [authGuard]
   },
   {
     path: 'students/add',
@@ -29,7 +36,8 @@ export const routes: Routes = [
   },
   {
     path: 'students/view/:id',
-    component: ViewStudent
+    component: ViewStudent,
+    canActivate: [authGuard]
   },
   {
     path: '**',

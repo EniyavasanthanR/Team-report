@@ -8,7 +8,7 @@ use App\Http\Requests\UpdateStudentRequest;
 use App\Models\Student;
 use Illuminate\Http\JsonResponse;
 use OpenApi\Attributes as OA;
-
+use App\Models\Course;
 class StudentController extends Controller
 {
     /**
@@ -95,6 +95,17 @@ class StudentController extends Controller
 
         return response()->json([
             'message' => 'Student deleted successfully.',
+        ], 200);
+    }
+    /**
+ * Get all available courses.
+ */
+    public function courses(): JsonResponse
+    {
+        $courses = Course::all();
+
+        return response()->json([
+            'data' => $courses,
         ], 200);
     }
 }

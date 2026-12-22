@@ -1,10 +1,10 @@
-import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TitleCasePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { finalize } from 'rxjs';
+import { firstValueFrom, finalize } from 'rxjs';
 
-import type { Student } from '../models/student';
+import type { Student, Course } from '../models/student';
 import { StudentService } from '../student';
 
 @Component({
@@ -15,51 +15,68 @@ import { StudentService } from '../student';
 })
 export class StudentList implements OnInit {
   studentService = inject(StudentService);
-  cdr = inject(ChangeDetectorRef);
+  private cdr = inject(ChangeDetectorRef);
 
   students: Student[] = [];
+  courses: Course[] = [];
+
   searchText = '';
   selectedCourse = 'All';
 
   loading = false;
   errorMessage = '';
 
-  courses = ['Computer Science', 'Artificial Intelligence', 'Data Science'];
-
   ngOnInit(): void {
+    this.loadCourses();
     this.loadStudents();
   }
 
-  loadStudents(): void {
-  this.loading = true;
-  this.errorMessage = '';
-  this.cdr.markForCheck();
-
-  this.studentService.getStudents()
-    .pipe(
-      finalize(() => {
-        this.loading = false;
-        this.cdr.markForCheck();
-      })
-    )
-    .subscribe({
+  loadCourses(): void {
+    this.studentService.getCourses().subscribe({
       next: (data) => {
-        this.students = data;
-        this.cdr.markForCheck();
+        this.courses = data;
       },
-      error: () => {
-        this.errorMessage = 'Unable to load students.';
-        this.cdr.markForCheck();
+      error: (error) => {
+        console.error('Course loading error:', error);
+        this.errorMessage = 'Unable to load courses.';
       }
     });
-}
+  }
+
+    public async loadStudents(): Promise<void> {
+    this.loading = true;
+    this.errorMessage = '';
+
+    try {
+      const data = await firstValueFrom(
+        this.studentService.getStudents()
+      );
+
+      this.students = data;
+
+      console.log('Students loaded:', this.students);
+    } catch (error) {
+      console.error('Student loading error:', error);
+      this.errorMessage = 'Unable to load students.';
+    } finally {
+      this.loading = false;
+      this.cdr.markForCheck();
+    }
+  }
+
+
 
   deleteStudent(id: number): void {
+    if (!confirm('Are you sure you want to delete this student?')) {
+      return;
+    }
+
     this.studentService.deleteStudent(id).subscribe({
       next: () => {
         this.loadStudents();
       },
-      error: () => {
+      error: (error) => {
+        console.error('Delete error:', error);
         this.errorMessage = 'Unable to delete student.';
       }
     });
@@ -72,7 +89,8 @@ export class StudentList implements OnInit {
         student.email.toLowerCase().includes(this.searchText.toLowerCase());
 
       const matchesCourse =
-        this.selectedCourse === 'All' || student.course === this.selectedCourse;
+        this.selectedCourse === 'All' ||
+        student.course_id === Number(this.selectedCourse);
 
       return matchesSearch && matchesCourse;
     });

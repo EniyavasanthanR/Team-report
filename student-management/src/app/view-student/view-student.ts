@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import type { Student } from '../models/student';
@@ -14,6 +14,7 @@ export class ViewStudent implements OnInit {
   studentService = inject(StudentService);
   route = inject(ActivatedRoute);
   router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
 
   student: Student | undefined;
   loading = true;
@@ -25,11 +26,12 @@ export class ViewStudent implements OnInit {
       next: (data) => {
         this.student = data;
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: () => {
         this.loading = false;
         this.router.navigate(['/students']);
       }
     });
-}
+  }
 }
