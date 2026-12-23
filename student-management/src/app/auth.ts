@@ -15,6 +15,15 @@ interface LoginResponse {
   };
 }
 
+interface RegisterResponse {
+  message: string;
+  user: {
+    id: number;
+    name: string;
+    email: string;
+  };
+}
+
 @Service()
 export class AuthService {
   private http = inject(HttpClient);
@@ -34,6 +43,23 @@ export class AuthService {
       })
     );
   }
+
+  register(
+  name: string,
+  email: string,
+  password: string,
+  password_confirmation: string
+): Observable<RegisterResponse> {
+  return this.http.post<RegisterResponse>(
+    `${this.apiUrl}/register`,
+    {
+      name,
+      email,
+      password,
+      password_confirmation
+    }
+  );
+}
 
   getToken(): string | null {
     if (isPlatformBrowser(this.platformId)) {

@@ -5,10 +5,29 @@ h1 {
 }
 
 nav {
+  position: relative;
   display: flex;
   justify-content: center;
   gap: 25px;
   margin: 20px 0;
+}
+
+nav button {
+  position: absolute;
+  top: -55px;
+  right: 0;
+  padding: 10px 18px;
+  color: #ffffff;
+  background-color: #dc2626;
+  border: 1px solid #b91c1c;
+  border-radius: 4px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+nav button:hover {
+  background-color: #b91c1c;
 }
 
 nav a {

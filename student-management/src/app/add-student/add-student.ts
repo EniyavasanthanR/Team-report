@@ -1,11 +1,11 @@
 
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit ,ChangeDetectorRef} from '@angular/core';
 import {
   ReactiveFormsModule,
   NonNullableFormBuilder,
   Validators
 } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 
 import { StudentService } from '../student';
@@ -13,7 +13,7 @@ import type { Course } from '../models/student';
 
 @Component({
   selector: 'app-add-student',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule],
   templateUrl: './add-student.html',
   styleUrl: './add-student.css'
 })
@@ -21,6 +21,7 @@ export class AddStudent implements OnInit {
   studentService = inject(StudentService);
   router = inject(Router);
   fb = inject(NonNullableFormBuilder);
+  private cdr = inject(ChangeDetectorRef);
 
   courses: Course[] = [];
 
@@ -36,7 +37,8 @@ export class AddStudent implements OnInit {
     ]],
     email: ['', [Validators.required, Validators.email]],
     phone_number: ['', [
-      Validators.maxLength(20)
+      Validators.required,
+      Validators.pattern(/^[0-9]{10}$/)
     ]],
     course_id: [0, [
       Validators.required,
@@ -63,15 +65,6 @@ export class AddStudent implements OnInit {
 
     const student = this.studentForm.getRawValue();
 
-    if (student.age >= 18 && !student.phone_number.trim()) {
-      this.studentForm.controls.phone_number.setErrors({
-        required: true
-      });
-
-      this.studentForm.controls.phone_number.markAsTouched();
-      return;
-    }
-
     this.loading = true;
     this.errorMessage = '';
 
@@ -96,7 +89,14 @@ export class AddStudent implements OnInit {
             this.errorMessage =
               error.error?.message || 'Unable to add student. Please try again.';
           }
+
+          this.loading = false;
+          this.cdr.markForCheck();
         }
       });
+  }
+
+  cancel(): void {
+    this.router.navigate(['/students']);
   }
 }

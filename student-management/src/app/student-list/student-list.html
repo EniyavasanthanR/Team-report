@@ -7,7 +7,6 @@
 @if (errorMessage) {
   <p class="error">{{ errorMessage }}</p>
 }
-<button class="btn" (click)="loadStudents();">Reload</button>
 <div class="filters">
   <input
     type="text"
@@ -41,7 +40,7 @@
   </thead>
 
   <tbody>
-    @for (student of students; track student.id) {
+    @for (student of filteredStudents; track student.id) {
       <tr>
         <td>{{ student.id }}</td>
         <td>{{ student.name | titlecase }}</td>
@@ -51,13 +50,12 @@
         <td>{{ student.course?.course_name || '-' }}</td>
 
         <td>
-          <a [routerLink]="['/students/view', student.id]">View</a>
-
-          <a [routerLink]="['/students/edit', student.id]">Edit</a>
-
-          <button (click)="deleteStudent(student.id)">
-            Delete
-          </button>
+          <select (change)="handleAction($event, student.id)">
+            <option value="">Select Action</option>
+            <option value="view">View</option>
+            <option value="edit">Edit</option>
+            <option value="delete">Delete</option>
+          </select>
         </td>
       </tr>
     } @empty {

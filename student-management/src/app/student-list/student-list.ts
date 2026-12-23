@@ -1,20 +1,21 @@
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TitleCasePipe } from '@angular/common';
-import { RouterLink } from '@angular/router';
-import { firstValueFrom, finalize } from 'rxjs';
+import { Router } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 
 import type { Student, Course } from '../models/student';
 import { StudentService } from '../student';
 
 @Component({
   selector: 'app-student-list',
-  imports: [FormsModule, TitleCasePipe, RouterLink],
+  imports: [FormsModule, TitleCasePipe],
   templateUrl: './student-list.html',
   styleUrl: './student-list.css'
 })
 export class StudentList implements OnInit {
   studentService = inject(StudentService);
+  private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
 
   students: Student[] = [];
@@ -80,6 +81,18 @@ export class StudentList implements OnInit {
         this.errorMessage = 'Unable to delete student.';
       }
     });
+  }
+
+  handleAction(event: Event, id: number): void {
+    const action = (event.target as HTMLSelectElement).value;
+
+    if (action === 'view') {
+      this.router.navigate(['/students/view', id]);
+    } else if (action === 'edit') {
+      this.router.navigate(['/students/edit', id]);
+    } else if (action === 'delete') {
+      this.deleteStudent(id);
+    }
   }
 
   get filteredStudents(): Student[] {

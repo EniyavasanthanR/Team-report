@@ -1,14 +1,14 @@
 
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ReactiveFormsModule, NonNullableFormBuilder, Validators } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 
 import { StudentService } from '../student';
 import type { Course } from '../models/student';
 
 @Component({
   selector: 'app-edit-student',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule],
   templateUrl: './edit-student.html',
   styleUrl: './edit-student.css'
 })
@@ -17,10 +17,12 @@ export class EditStudent implements OnInit {
   route = inject(ActivatedRoute);
   router = inject(Router);
   fb = inject(NonNullableFormBuilder);
+  private cdr = inject(ChangeDetectorRef);
 
   courses: Course[] = [];
 
   errorMessage = '';
+  serverErrors: Record<string, string> = {};
   loading = false;
   studentId = 0;
 
@@ -77,6 +79,7 @@ export class EditStudent implements OnInit {
     }
 
     this.loading = true;
+    this.serverErrors = {};
     this.errorMessage = '';
 
     this.studentService.updateStudent(
@@ -86,10 +89,27 @@ export class EditStudent implements OnInit {
       next: () => {
         this.router.navigate(['/students']);
       },
-      error: () => {
-        this.errorMessage = 'Unable to update student. Please try again.';
-        this.loading = false;
+      error: (error) => {
+      const validationErrors = error.error?.errors;
+
+      this.serverErrors = {};
+
+      if (validationErrors) {
+        for (const field in validationErrors) {
+          this.serverErrors[field] = validationErrors[field][0];
+        }
+      } else {
+        this.errorMessage =
+          error.error?.message || 'Unable to update student. Please try again.';
       }
+
+      this.loading = false;
+      this.cdr.markForCheck();
+    }
     });
+  }
+
+  cancel(): void {
+    this.router.navigate(['/students']);
   }
 }

@@ -2,6 +2,7 @@
 import { Routes } from '@angular/router';
 
 import { Login } from './login/login';
+import { Register } from './register/register';
 import { StudentList } from './student-list/student-list';
 import { AddStudent } from './add-student/add-student';
 import { EditStudent } from './edit-student/edit-student';
@@ -13,6 +14,10 @@ export const routes: Routes = [
   {
     path: 'login',
     component: Login
+  },
+  { 
+    path: 'register', 
+    component: Register 
   },
   {
     path: '',

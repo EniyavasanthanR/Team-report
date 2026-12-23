@@ -43,11 +43,11 @@
     <input type="text" formControlName="phone_number" maxlength="10">
 
     @if (studentForm.controls.phone_number.touched && studentForm.controls.phone_number.hasError('required')) {
-      <p class="error">Phone number is required for students aged 18 or above.</p>
+      <p class="error">Phone number is required.</p>
     }
 
-    @if (studentForm.controls.phone_number.touched && studentForm.controls.phone_number.hasError('maxlength')) {
-      <p class="error">Phone number cannot exceed 20 characters.</p>
+    @if (studentForm.controls.phone_number.touched && studentForm.controls.phone_number.hasError('pattern')) {
+      <p class="error">Enter a valid 10-digit phone number.</p>
     }
   </div>
 
@@ -76,6 +76,6 @@
     {{ loading ? 'Adding...' : 'Add Student' }}
   </button>
 
-  <a routerLink="/students">Cancel</a>
+  <button type="button" (click)="cancel()">Cancel</button>
 
 </form>
