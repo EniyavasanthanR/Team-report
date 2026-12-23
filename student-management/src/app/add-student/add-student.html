@@ -56,7 +56,7 @@
     <select formControlName="course_id">
       <option [ngValue]="0">Select Course</option>
 
-      @for (course of courses; track course.id) {
+      @for (course of courses(); track course.id) {
         <option [ngValue]="course.id">
           {{ course.course_name }}
         </option>
@@ -68,12 +68,12 @@
     }
   </div>
 
-  @if (errorMessage) {
-    <p class="error">{{ errorMessage }}</p>
+  @if (errorMessage()) {
+    <p class="error">{{ errorMessage() }}</p>
   }
 
-  <button type="submit" [disabled]="loading">
-    {{ loading ? 'Adding...' : 'Add Student' }}
+  <button type="submit" [disabled]="loading()">
+    {{ loading() ? 'Adding...' : 'Add Student' }}
   </button>
 
   <button type="button" (click)="cancel()">Cancel</button>

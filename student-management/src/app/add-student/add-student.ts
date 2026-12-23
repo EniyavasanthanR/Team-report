@@ -1,5 +1,5 @@
 
-import { Component, inject, OnInit ,ChangeDetectorRef} from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import {
   ReactiveFormsModule,
   NonNullableFormBuilder,
@@ -21,12 +21,11 @@ export class AddStudent implements OnInit {
   studentService = inject(StudentService);
   router = inject(Router);
   fb = inject(NonNullableFormBuilder);
-  private cdr = inject(ChangeDetectorRef);
 
-  courses: Course[] = [];
+  courses = signal<Course[]>([]);
 
-  errorMessage = '';
-  loading = false;
+  errorMessage = signal('');
+  loading = signal(false);
 
   studentForm = this.fb.group({
     name: ['', Validators.required],
@@ -49,10 +48,10 @@ export class AddStudent implements OnInit {
   ngOnInit(): void {
     this.studentService.getCourses().subscribe({
       next: (data) => {
-        this.courses = data;
+        this.courses.set(data);
       },
       error: () => {
-        this.errorMessage = 'Unable to load courses.';
+        this.errorMessage.set('Unable to load courses.');
       }
     });
   }
@@ -65,13 +64,13 @@ export class AddStudent implements OnInit {
 
     const student = this.studentForm.getRawValue();
 
-    this.loading = true;
-    this.errorMessage = '';
+    this.loading.set(true);
+    this.errorMessage.set('');
 
     this.studentService.addStudent(student)
       .pipe(
         finalize(() => {
-          this.loading = false;
+          this.loading.set(false);
         })
       )
       .subscribe({
@@ -82,16 +81,14 @@ export class AddStudent implements OnInit {
           const validationErrors = error.error?.errors;
 
           if (validationErrors) {
-            this.errorMessage = Object.values(validationErrors)
+            this.errorMessage.set(Object.values(validationErrors)
               .flat()
-              .join(' ');
+              .join(' '));
           } else {
-            this.errorMessage =
-              error.error?.message || 'Unable to add student. Please try again.';
+            this.errorMessage.set(error.error?.message || 'Unable to add student. Please try again.');
           }
 
-          this.loading = false;
-          this.cdr.markForCheck();
+          this.loading.set(false);
         }
       });
   }

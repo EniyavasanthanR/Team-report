@@ -4,12 +4,12 @@
     <h2>Create Account</h2>
     <p class="subtitle">Register to access Student Management System</p>
 
-    @if (errorMessage) {
-      <p class="error-message">{{ errorMessage }}</p>
+    @if (errorMessage()) {
+      <p class="error-message">{{ errorMessage() }}</p>
     }
 
-    @if (successMessage) {
-      <p class="success-message">{{ successMessage }}</p>
+    @if (successMessage()) {
+      <p class="success-message">{{ successMessage() }}</p>
     }
 
     <form [formGroup]="registerForm" (ngSubmit)="register()">
@@ -63,8 +63,8 @@
         >
       </div>
 
-      <button type="submit" [disabled]="loading">
-        {{ loading ? 'Registering...' : 'Register' }}
+      <button type="submit" [disabled]="loading()">
+        {{ loading() ? 'Registering...' : 'Register' }}
       </button>
 
     </form>

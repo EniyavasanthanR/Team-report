@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import {
   ReactiveFormsModule,
   NonNullableFormBuilder,
@@ -18,8 +18,8 @@ export class Login {
   router = inject(Router);
   fb = inject(NonNullableFormBuilder);
 
-  loading = false;
-  errorMessage = '';
+  loading = signal(false);
+  errorMessage = signal('');
 
   loginForm = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
@@ -32,8 +32,8 @@ export class Login {
       return;
     }
 
-    this.loading = true;
-    this.errorMessage = '';
+    this.loading.set(true);
+    this.errorMessage.set('');
 
     const credentials = this.loginForm.getRawValue();
 
@@ -42,15 +42,14 @@ export class Login {
       credentials.password
     ).subscribe({
       next: () => {
-        this.loading = false;
+        this.loading.set(false);
         this.router.navigate(['/students']);
       },
 
       error: (error) => {
-        this.errorMessage =
-          error.error?.message || 'Invalid email or password.';
+        this.errorMessage.set(error.error?.message || 'Invalid email or password.');
 
-        this.loading = false;
+        this.loading.set(false);
       }
     });
   }

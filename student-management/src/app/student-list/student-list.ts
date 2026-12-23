@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TitleCasePipe } from '@angular/common';
 import { Router } from '@angular/router';
@@ -16,16 +16,15 @@ import { StudentService } from '../student';
 export class StudentList implements OnInit {
   studentService = inject(StudentService);
   private router = inject(Router);
-  private cdr = inject(ChangeDetectorRef);
 
-  students: Student[] = [];
-  courses: Course[] = [];
+  students = signal<Student[]>([]);
+  courses = signal<Course[]>([]);
 
   searchText = '';
   selectedCourse = 'All';
 
-  loading = false;
-  errorMessage = '';
+  loading = signal(false);
+  errorMessage = signal('');
 
   ngOnInit(): void {
     this.loadCourses();
@@ -35,33 +34,32 @@ export class StudentList implements OnInit {
   loadCourses(): void {
     this.studentService.getCourses().subscribe({
       next: (data) => {
-        this.courses = data;
+        this.courses.set(data);
       },
       error: (error) => {
         console.error('Course loading error:', error);
-        this.errorMessage = 'Unable to load courses.';
+        this.errorMessage.set('Unable to load courses.');
       }
     });
   }
 
     public async loadStudents(): Promise<void> {
-    this.loading = true;
-    this.errorMessage = '';
+    this.loading.set(true);
+    this.errorMessage.set('');
 
     try {
       const data = await firstValueFrom(
         this.studentService.getStudents()
       );
 
-      this.students = data;
+      this.students.set(data);
 
       console.log('Students loaded:', this.students);
     } catch (error) {
       console.error('Student loading error:', error);
-      this.errorMessage = 'Unable to load students.';
+      this.errorMessage.set('Unable to load students.');
     } finally {
-      this.loading = false;
-      this.cdr.markForCheck();
+      this.loading.set(false);
     }
   }
 
@@ -78,7 +76,7 @@ export class StudentList implements OnInit {
       },
       error: (error) => {
         console.error('Delete error:', error);
-        this.errorMessage = 'Unable to delete student.';
+        this.errorMessage.set('Unable to delete student.');
       }
     });
   }
@@ -96,7 +94,7 @@ export class StudentList implements OnInit {
   }
 
   get filteredStudents(): Student[] {
-    return this.students.filter(student => {
+    return this.students().filter(student => {
       const matchesSearch =
         student.name.toLowerCase().includes(this.searchText.toLowerCase()) ||
         student.email.toLowerCase().includes(this.searchText.toLowerCase());

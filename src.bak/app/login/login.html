@@ -1,0 +1,50 @@
+
+<h2>Student Management Login</h2>
+
+<form [formGroup]="loginForm" (ngSubmit)="login()">
+
+  <div>
+    <label>Email:</label>
+
+    <input
+      type="email"
+      formControlName="email"
+      placeholder="Enter your email"
+    >
+
+    @if (loginForm.controls.email.touched && loginForm.controls.email.hasError('required')) {
+      <p class="error">Email is required.</p>
+    }
+
+    @if (loginForm.controls.email.touched && loginForm.controls.email.hasError('email')) {
+      <p class="error">Enter a valid email address.</p>
+    }
+  </div>
+
+  <div>
+    <label>Password:</label>
+
+    <input
+      type="password"
+      formControlName="password"
+      placeholder="Enter your password"
+    >
+
+    @if (loginForm.controls.password.touched && loginForm.controls.password.hasError('required')) {
+      <p class="error">Password is required.</p>
+    }
+  </div>
+
+  @if (errorMessage) {
+    <p class="error">{{ errorMessage }}</p>
+  }
+
+  <button type="submit" [disabled]="loading">
+    {{ loading ? 'Logging in...' : 'Login' }}
+  </button>
+
+</form>
+<p class="register-link">
+  Don't have an account?
+  <a routerLink="/register">Register here</a>
+</p>

@@ -1,11 +1,11 @@
 <h2>Student List</h2>
 
-@if (loading) {
+@if (loading()) {
   <p>Loading students...</p>
 }
 
-@if (errorMessage) {
-  <p class="error">{{ errorMessage }}</p>
+@if (errorMessage()) {
+  <p class="error">{{ errorMessage() }}</p>
 }
 <div class="filters">
   <input
@@ -17,7 +17,7 @@
   <select [(ngModel)]="selectedCourse">
     <option value="All">All Courses</option>
 
-    @for (course of courses; track course.id) {
+    @for (course of courses(); track course.id) {
       <option [value]="course.id">
         {{ course.course_name }}
       </option>
@@ -59,7 +59,7 @@
         </td>
       </tr>
     } @empty {
-      @if (!loading && !errorMessage) {
+      @if (!loading() && !errorMessage()) {
         <tr>
           <td colspan="7">No students found.</td>
         </tr>

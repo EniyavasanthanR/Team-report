@@ -1,9 +1,9 @@
 
 <h2>Student Details</h2>
 
-@if (loading) {
+@if (loading()) {
   <p>Loading student details...</p>
-} @else if (student) {
+} @else if (student(); as student) {
 
   <div class="student-details">
 

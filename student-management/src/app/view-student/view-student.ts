@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import type { Student } from '../models/student';
@@ -14,22 +14,20 @@ export class ViewStudent implements OnInit {
   studentService = inject(StudentService);
   route = inject(ActivatedRoute);
   router = inject(Router);
-  private cdr = inject(ChangeDetectorRef);
 
-  student: Student | undefined;
-  loading = true;
+  student = signal<Student | undefined>(undefined);
+  loading = signal(true);
 
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));
 
     this.studentService.getStudentById(id).subscribe({
       next: (data) => {
-        this.student = data;
-        this.loading = false;
-        this.cdr.markForCheck();
+        this.student.set(data);
+        this.loading.set(false);
       },
       error: () => {
-        this.loading = false;
+        this.loading.set(false);
         this.router.navigate(['/students']);
       }
     });

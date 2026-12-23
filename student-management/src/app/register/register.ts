@@ -1,4 +1,4 @@
-import { Component, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import {
   ReactiveFormsModule,
   NonNullableFormBuilder,
@@ -18,11 +18,10 @@ export class Register {
   authService = inject(AuthService);
   router = inject(Router);
   fb = inject(NonNullableFormBuilder);
-  private cdr = inject(ChangeDetectorRef);
 
-  loading = false;
-  errorMessage = '';
-  successMessage = '';
+  loading = signal(false);
+  errorMessage = signal('');
+  successMessage = signal('');
 
   registerForm = this.fb.group({
     name: ['', Validators.required],
@@ -40,12 +39,12 @@ export class Register {
     const formData = this.registerForm.getRawValue();
 
     if (formData.password !== formData.password_confirmation) {
-      this.errorMessage = 'Passwords do not match.';
+      this.errorMessage.set('Passwords do not match.');
       return;
     }
 
-    this.loading = true;
-    this.errorMessage = '';
+    this.loading.set(true);
+    this.errorMessage.set('');
 
     this.authService.register(
       formData.name,
@@ -54,9 +53,8 @@ export class Register {
       formData.password_confirmation
     ).subscribe({
       next: (response) => {
-        this.successMessage = response.message;
-        this.loading = false;
-        this.cdr.markForCheck();
+        this.successMessage.set(response.message);
+        this.loading.set(false);
 
         this.router.navigate(['/login']);
       },
@@ -64,16 +62,14 @@ export class Register {
         const validationErrors = error.error?.errors;
 
         if (validationErrors) {
-          this.errorMessage = Object.values(validationErrors)
+          this.errorMessage.set(Object.values(validationErrors)
             .flat()
-            .join(' ');
+            .join(' '));
         } else {
-          this.errorMessage =
-            error.error?.message || 'Registration failed. Please try again.';
+          this.errorMessage.set(error.error?.message || 'Registration failed. Please try again.');
         }
 
-        this.loading = false;
-        this.cdr.markForCheck();
+        this.loading.set(false);
       }
     });
   }

@@ -1,5 +1,5 @@
 
-import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { ReactiveFormsModule, NonNullableFormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -17,13 +17,12 @@ export class EditStudent implements OnInit {
   route = inject(ActivatedRoute);
   router = inject(Router);
   fb = inject(NonNullableFormBuilder);
-  private cdr = inject(ChangeDetectorRef);
 
-  courses: Course[] = [];
+  courses = signal<Course[]>([]);
 
-  errorMessage = '';
-  serverErrors: Record<string, string> = {};
-  loading = false;
+  errorMessage = signal('');
+  serverErrors = signal<Record<string, string>>({});
+  loading = signal(false);
   studentId = 0;
 
   studentForm = this.fb.group({
@@ -47,10 +46,10 @@ export class EditStudent implements OnInit {
   loadCourses(): void {
     this.studentService.getCourses().subscribe({
       next: (data) => {
-        this.courses = data;
+        this.courses.set(data);
       },
       error: () => {
-        this.errorMessage = 'Unable to load courses.';
+        this.errorMessage.set('Unable to load courses.');
       }
     });
   }
@@ -78,9 +77,9 @@ export class EditStudent implements OnInit {
       return;
     }
 
-    this.loading = true;
-    this.serverErrors = {};
-    this.errorMessage = '';
+    this.loading.set(true);
+    this.serverErrors.set({});
+    this.errorMessage.set('');
 
     this.studentService.updateStudent(
       this.studentId,
@@ -92,19 +91,17 @@ export class EditStudent implements OnInit {
       error: (error) => {
       const validationErrors = error.error?.errors;
 
-      this.serverErrors = {};
+      this.serverErrors.set({});
 
       if (validationErrors) {
         for (const field in validationErrors) {
-          this.serverErrors[field] = validationErrors[field][0];
+          this.serverErrors.update(e => ({ ...e, [field]: validationErrors[field][0] }));
         }
       } else {
-        this.errorMessage =
-          error.error?.message || 'Unable to update student. Please try again.';
+        this.errorMessage.set(error.error?.message || 'Unable to update student. Please try again.');
       }
 
-      this.loading = false;
-      this.cdr.markForCheck();
+      this.loading.set(false);
     }
     });
   }

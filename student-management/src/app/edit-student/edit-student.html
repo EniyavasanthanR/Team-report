@@ -10,8 +10,8 @@
       <p class="error">Name is required.</p>
     }
 
-    @if (serverErrors['name']) {
-      <p class="error">{{ serverErrors['name'] }}</p>
+    @if (serverErrors()['name']) {
+      <p class="error">{{ serverErrors()['name'] }}</p>
     }
   </div>
 
@@ -27,8 +27,8 @@
       <p class="error">Age must be a positive number.</p>
     }
 
-    @if (serverErrors['age']) {
-      <p class="error">{{ serverErrors['age'] }}</p>
+    @if (serverErrors()['age']) {
+      <p class="error">{{ serverErrors()['age'] }}</p>
     }
   </div>
 
@@ -44,8 +44,8 @@
       <p class="error">Enter a valid email address.</p>
     }
 
-    @if (serverErrors['email']) {
-      <p class="error">{{ serverErrors['email'] }}</p>
+    @if (serverErrors()['email']) {
+      <p class="error">{{ serverErrors()['email'] }}</p>
     }
   </div>
 
@@ -61,8 +61,8 @@
       <p class="error">Enter a valid 10-digit phone number.</p>
     }
 
-    @if (serverErrors['phone_number']) {
-      <p class="error">{{ serverErrors['phone_number'] }}</p>
+    @if (serverErrors()['phone_number']) {
+      <p class="error">{{ serverErrors()['phone_number'] }}</p>
     }
   </div>
 
@@ -71,7 +71,7 @@
     <select formControlName="course_id">
       <option [ngValue]="0">Select Course</option>
 
-      @for (course of courses; track course.id) {
+      @for (course of courses(); track course.id) {
         <option [ngValue]="course.id">
           {{ course.course_name }}
         </option>
@@ -82,17 +82,17 @@
       <p class="error">Please select a course.</p>
     }
 
-    @if (serverErrors['course_id']) {
-      <p class="error">{{ serverErrors['course_id'] }}</p>
+    @if (serverErrors()['course_id']) {
+      <p class="error">{{ serverErrors()['course_id'] }}</p>
     }
   </div>
 
-  @if (errorMessage) {
-    <p class="error">{{ errorMessage }}</p>
+  @if (errorMessage()) {
+    <p class="error">{{ errorMessage() }}</p>
   }
 
-  <button type="submit" [disabled]="loading">
-    {{ loading ? 'Updating...' : 'Update Student' }}
+  <button type="submit" [disabled]="loading()">
+    {{ loading() ? 'Updating...' : 'Update Student' }}
   </button>
 
   <button type="button" (click)="cancel()">Cancel</button>
